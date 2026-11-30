@@ -1,0 +1,7 @@
+[Unit]
+Description=RingCX Interaktionsdaten importieren
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/php /home/patrick/ringcx-interactions/bin/import.php /home/patrick/ringcx-interactions/config.php
+StateDirectory=ringcx-interactions

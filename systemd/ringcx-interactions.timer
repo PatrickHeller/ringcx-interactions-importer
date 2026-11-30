@@ -1,0 +1,9 @@
+[Unit]
+Description=RingCX Interaktionsdaten alle 15 Minuten importieren
+
+[Timer]
+OnCalendar=*:0/15
+Persistent=true
+
+[Install]
+WantedBy=timers.target
