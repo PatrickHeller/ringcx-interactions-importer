@@ -74,6 +74,10 @@ $token = ringcx_token($rc, $cfg['token_file']);
 $resp = null;
 for ($attempt = 1; $attempt <= 4; $attempt++) {
     $resp = http($url, ['Authorization' => "Bearer $token", 'Content-Type' => 'application/json', 'Accept' => 'application/json'], $body);
+    if ($resp['status'] === 401 && $attempt === 1) {
+        // Gecachtes Token abgelaufen: einmal frisch anmelden.
+        @unlink($cfg['token_file']); $token = ringcx_token($rc, $cfg['token_file']); continue;
+    }
     if ($resp['status'] !== 429) break;
     $wait = 20 * $attempt; logmsg("429 Rate-Limit, warte {$wait}s"); sleep($wait);
 }
