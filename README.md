@@ -27,3 +27,8 @@ idempotent in die MariaDB-Datenbank `ringcx_interactions` (Tabelle `interactions
 - Die bestehende Tabelle `RingCX.interaction` (leer, nur `callid`) wird nicht genutzt.
 - Zeitstempel werden in UTC gespeichert.
 - Aufbewahrung: Daten sind nur so lange abrufbar, wie das Retention-Fenster des Accounts reicht.
+
+## Historischer Import (Backfill)
+`php bin/backfill.php 'YYYY-MM-DD HH:MM' 'YYYY-MM-DD HH:MM' [config.php]`
+Arbeitet in 3-Stunden-Fenstern (API-Maximum) und wartet, wenn das Rate-Limit-Budget erschöpft ist. Die Aufbewahrungsdauer des Accounts bestimmt, wie weit zurück Daten existieren.
+Abfragen werden mit `includeNonAgentSessions=true` gestellt, damit auch Nicht-Agenten-Sitzungen enthalten sind.
