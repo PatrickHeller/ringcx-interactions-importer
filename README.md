@@ -7,7 +7,7 @@ idempotent in die MariaDB-Datenbank `ringcx_interactions` (Tabelle `interactions
 - systemd-Timer `ringcx-interactions.timer` startet den Dienst alle 15 Minuten.
 - Jeder Lauf fragt ein 30-Minuten-Fenster ab, das 35 Minuten in der Vergangenheit liegt. Die Überlappung
   fängt verspätet verarbeitete Segmente ab. Doppelte Segmente werden per `ON DUPLICATE KEY UPDATE` aktualisiert.
-- Rate-Limit der API: 3 Requests/60 s und 9/15 min pro Sub-Account. Ein Lauf macht einen Request, bei 429 wird
+- Rate-Limit der API: max. 9 Requests in 15 min und 3 in 60 s je Sub-Account. Der Importer führt ein lokales Zeitfenster-Budget (`requests.json`) und sendet keine Anfrage ohne Budget. Bei 429 wird nicht wiederholt.
   bis zu dreimal mit wachsender Pause wiederholt.
 
 ## Einrichtung

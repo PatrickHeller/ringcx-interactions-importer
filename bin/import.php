@@ -71,16 +71,29 @@ $url = "$baseUrl/voice/api/cx/integration/v2/accounts/$rcAccountId/sub-accounts/
 $body = json_encode(['segmentEndTime' => $windowStart->format('Y-m-d H:i:s'), 'timeInterval' => $timeInterval, 'timeZone' => $cfg['time_zone']]);
 
 $token = ringcx_token($rc, $cfg['token_file']);
-$resp = null;
-for ($attempt = 1; $attempt <= 4; $attempt++) {
-    $resp = http($url, ['Authorization' => "Bearer $token", 'Content-Type' => 'application/json', 'Accept' => 'application/json'], $body);
-    if ($resp['status'] === 401 && $attempt === 1) {
-        // Gecachtes Token abgelaufen: einmal frisch anmelden.
-        @unlink($cfg['token_file']); $token = ringcx_token($rc, $cfg['token_file']); continue;
-    }
-    if ($resp['status'] !== 429) break;
-    $wait = 20 * $attempt; logmsg("429 Rate-Limit, warte {$wait}s"); sleep($wait);
+
+// Rate-Limit der API: max. 3 Requests/60 s und 9 Requests/15 min je Sub-Account.
+// Zeitstempel aller Interaktions-Requests werden lokal gespeichert, Anfragen ohne Budget werden nicht gesendet.
+$limitFile = dirname($cfg['token_file']) . '/requests.json';
+$sent = is_file($limitFile) ? (json_decode((string)file_get_contents($limitFile), true) ?: []) : [];
+$now = time();
+$sent = array_values(array_filter($sent, fn($t) => $t > $now - 900));
+$in60 = count(array_filter($sent, fn($t) => $t > $now - 60));
+if (count($sent) >= 9 || $in60 >= 3) {
+    logmsg('Rate-Limit-Budget erschöpft (' . count($sent) . ' Requests in 15 min), Lauf übersprungen.'); exit(0);
 }
+
+$sent[] = $now;
+file_put_contents($limitFile, json_encode($sent));
+chmod($limitFile, 0600);
+
+$resp = http($url, ['Authorization' => "Bearer $token", 'Content-Type' => 'application/json', 'Accept' => 'application/json'], $body);
+if ($resp['status'] === 401) {
+    // Gecachtes Token abgelaufen: einmal frisch anmelden, der Request zählt nicht erneut.
+    @unlink($cfg['token_file']); $token = ringcx_token($rc, $cfg['token_file']);
+    $resp = http($url, ['Authorization' => "Bearer $token", 'Content-Type' => 'application/json', 'Accept' => 'application/json'], $body);
+}
+if ($resp['status'] === 429) { logmsg('429 Rate-Limit von der API, Lauf abgebrochen.'); exit(2); }
 if ($resp['status'] !== 200 || !is_array($resp['json'])) {
     logmsg("API-Fehler HTTP {$resp['status']}: " . substr($resp['body'], 0, 500)); exit(2);
 }
