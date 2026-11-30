@@ -86,7 +86,12 @@ function fetch_window(array $cfg, array $rc, DateTimeImmutable $start, int $minu
 }
 
 function store_segments(PDO $pdo, array $segments): int {
-    $ms = fn($v) => $v === null ? null : gmdate('Y-m-d H:i:s', intdiv((int)$v, 1000)) . '.' . sprintf('%03d', (int)$v % 1000);
+    // Die API liefert Zeiten als ISO-String ("2026-11-30T09:24:14.000Z"), ältere Antworten als Millisekunden.
+    $ms = function ($v): ?string {
+        if ($v === null || $v === '') return null;
+        if (is_numeric($v)) return gmdate('Y-m-d H:i:s', intdiv((int)$v, 1000)) . '.' . sprintf('%03d', (int)$v % 1000);
+        return (new DateTimeImmutable((string)$v))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
+    };
     $stmt = $pdo->prepare(
         'INSERT INTO interactions (segment_id, dialog_id, uii, interaction_start, interaction_end, dialog_duration_ms, call_type, channel_type,
             channel_class, ani, dnis, agent_id, agent_full_name, product_type, product_id, term_party, term_reason, call_result,
