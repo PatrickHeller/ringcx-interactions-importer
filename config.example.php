@@ -3,7 +3,8 @@
 return [
     // Die RingCX-Zugangsdaten werden aus der bestehenden Wallboard-Config gelesen (Secrets nicht doppelt speichern).
     'wallboard_config' => '/var/www/wp/wp-content/ringcx-wallboard-config.php',
-    // Sub-Account-ID aus dem RingCX-Admin. Pflichtfeld.
+    // Haupt-Account-ID (steht im Pfad der API) und Sub-Account-ID aus dem RingCX-Admin.
+    'rc_account_id'  => '',
     'sub_account_id' => 'TODO',
     'time_zone'      => 'Europe/Berlin',
     'window_minutes' => 30,   // Länge des abgefragten Fensters
