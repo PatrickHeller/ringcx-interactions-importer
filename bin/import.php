@@ -19,7 +19,7 @@ if (($cfg['sub_account_id'] ?? 'TODO') === 'TODO' || $cfg['sub_account_id'] === 
 $wb = require $cfg['wallboard_config'];
 $rc = $wb['RingCX'];
 $baseUrl = rtrim($rc['BASE_URL'], '/');
-$rcAccountId = (string)$rc['ACCOUNT_ID'];
+$rcAccountId = (string)$cfg["rc_account_id"];
 $subAccountId = (string)$cfg['sub_account_id'];
 
 function http(string $url, array $headers, ?string $body = null): array {
