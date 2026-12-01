@@ -29,6 +29,12 @@ if (!is_array($data)) {
 
 // Einzelnes Event oder Liste von Events akzeptieren.
 $events = isset($data['segmentId']) ? [$data] : (array_is_list($data) ? $data : []);
+// Webhook-Format mit "segments"-Liste (Segmente einer Interaktion, mit uui).
+if (isset($data['segments']) && is_array($data['segments'])) {
+    foreach ($data['segments'] as $seg) {
+        if (is_array($seg) && !empty($seg['segmentId'])) $events[] = ringcx_segment_from_webhook($seg, $data['uui'] ?? null);
+    }
+}
 $events = array_values(array_filter($events, fn($e) => is_array($e) && !empty($e['segmentId'])));
 if ($events === []) {
     // Kein Segment (z. B. Call-Event mit uui/dialogId): Rohdaten in webhook_events sichern.

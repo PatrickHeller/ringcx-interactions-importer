@@ -130,3 +130,20 @@ function store_segments(PDO $pdo, array $segments, string $table = 'interactions
 function db(array $cfg): PDO {
     return new PDO($cfg['db']['dsn'], $cfg['db']['user'], $cfg['db']['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 }
+
+// Segment aus dem Webhook-Format ("segments"-Liste mit segStartDate, segAgentName, ...) auf das Importer-Format abbilden.
+function ringcx_segment_from_webhook(array $s, ?string $uui): array {
+    return [
+        'segmentId' => $s['segmentId'] ?? null,
+        'dialogId' => $uui,
+        'uui' => $uui,
+        'interactionStartTimeMs' => $s['segStartDate'] ?? null,
+        'interactionEndTimeMs' => $s['segStopDate'] ?? null,
+        'agentId' => $s['segAgentId'] ?? null,
+        'agentFullName' => $s['segAgentName'] ?? null,
+        'channelType' => 'VOICE',
+        'callType' => $s['segmentType'] ?? null,
+        'hasRecording' => !empty($s['segRecording']),
+        'raw' => $s,
+    ];
+}
