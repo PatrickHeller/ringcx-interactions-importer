@@ -28,7 +28,7 @@ $events = isset($data['segmentId']) ? [$data] : (array_is_list($data) ? $data : 
 $events = array_values(array_filter($events, fn($e) => is_array($e) && !empty($e['segmentId'])));
 if ($events === []) {
     // Unbekanntes Format: Rohdaten sichern, damit das Format geprüft werden kann.
-    $dir = dirname($cfg['token_file']);
+    $dir = '/var/log/ringcx-webhook';
     @mkdir($dir, 0700, true);
     file_put_contents($dir . '/webhook-unknown.log', date('c') . ' ' . $raw . PHP_EOL, FILE_APPEND);
     respond(422, ['error' => 'no_segments']);
