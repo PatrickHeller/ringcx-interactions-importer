@@ -27,11 +27,16 @@ if (!is_array($data)) respond(400, ['error' => 'invalid_json']);
 $events = isset($data['segmentId']) ? [$data] : (array_is_list($data) ? $data : []);
 $events = array_values(array_filter($events, fn($e) => is_array($e) && !empty($e['segmentId'])));
 if ($events === []) {
-    // Unbekanntes Format: Rohdaten sichern, damit das Format geprüft werden kann.
-    $dir = '/var/log/ringcx-webhook';
-    @mkdir($dir, 0700, true);
-    file_put_contents($dir . '/webhook-unknown.log', date('c') . ' ' . $raw . PHP_EOL, FILE_APPEND);
-    respond(422, ['error' => 'no_segments']);
+    // Kein Segment (z. B. Call-Event mit uui/dialogId): Rohdaten in webhook_events sichern.
+    try {
+        $stmt = db($cfg)->prepare('INSERT INTO webhook_events (dialog_id, uui, ani, dnis, payload) VALUES (:dialog, :uui, :ani, :dnis, :payload)');
+        $stmt->execute([':dialog' => $data['dialogId'] ?? null, ':uui' => $data['uui'] ?? null,
+            ':ani' => $data['ani'] ?? null, ':dnis' => $data['dnis'] ?? null, ':payload' => json_encode($data, JSON_UNESCAPED_UNICODE)]);
+    } catch (Throwable $e) {
+        logmsg('Webhook-Event-Fehler: ' . $e->getMessage());
+        respond(500, ['error' => 'storage_failed']);
+    }
+    respond(200, ['status' => 'accepted', 'segments' => 0, 'stored' => 'webhook_events']);
 }
 
 try {
