@@ -17,7 +17,7 @@ idempotent in die MariaDB-Datenbank `ringcx_interactions` (Tabelle `interactions
 4. Timer aktivieren: `sudo cp systemd/ringcx-interactions.* /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl enable --now ringcx-interactions.timer`
 
 ## Offene Punkte / Risiken
-- Account-IDs: Hauptkonto `HAUPTKONTO-ID`, Sub-Account `SUB-ACCOUNT-ID` (getestet, HTTP 200).
+- Account-IDs: Hauptkonto `<HAUPTKONTO-ID>`, Sub-Account `<SUB-ACCOUNT-ID>` (getestet, HTTP 200).
 - Der Importer testet bei jedem Lauf den Login. Abgelaufene Tokens werden einmal neu geholt.
 - **Geteilter OAuth-Client:** Der Login läuft über denselben RingEX/RingCX-Client wie die Wallboards und SuiteCRM.
   Ein neuer JWT-Login kann dort den Refresh-Token verdrängen (siehe Kommentar in `RingCentralClient.php`).
