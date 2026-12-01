@@ -17,11 +17,20 @@ $total = 0;
 
 for ($cur = $from; $cur < $to; $cur = $cur->modify("+$chunk minutes")) {
     while (!budget_available($cfg)) { sleep(30); }
-    try {
-        $segments = fetch_window($cfg, $rc, $cur, $chunk);
-    } catch (RuntimeException $e) {
-        logmsg("Fenster {$cur->format('Y-m-d H:i')}: " . $e->getMessage() . ' – Abbruch, erneut starten ab diesem Fenster.');
-        exit(2);
+    // Netzwerkfehler (cURL) werden mehrfach wiederholt, bevor der Lauf abbricht.
+    $segments = null;
+    for ($try = 1; $try <= 5 && $segments === null; $try++) {
+        try {
+            $segments = fetch_window($cfg, $rc, $cur, $chunk);
+        } catch (RuntimeException $e) {
+            if (str_starts_with($e->getMessage(), 'cURL') && $try < 5) {
+                logmsg("Fenster {$cur->format('Y-m-d H:i')}: " . $e->getMessage() . " – Versuch $try, neuer Versuch in 60 s.");
+                sleep(60);
+                continue;
+            }
+            logmsg("Fenster {$cur->format('Y-m-d H:i')}: " . $e->getMessage() . ' – Abbruch, erneut starten ab diesem Fenster.');
+            exit(2);
+        }
     }
     $n = store_segments($pdo, $segments);
     $total += $n;
