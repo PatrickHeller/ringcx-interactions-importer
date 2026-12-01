@@ -21,7 +21,11 @@ if ($expected === '' || !hash_equals($expected, $given)) respond(401, ['error' =
 
 $raw = file_get_contents('php://input');
 $data = json_decode((string)$raw, true);
-if (!is_array($data)) respond(400, ['error' => 'invalid_json']);
+if (!is_array($data)) {
+    // Kein gültiges JSON (z. B. Form-Daten oder anderes Format): Rohdaten sichern.
+    file_put_contents('/var/log/ringcx-webhook/webhook-invalid.log', date('c') . ' ' . ($_SERVER['CONTENT_TYPE'] ?? '') . ' ' . $raw . PHP_EOL, FILE_APPEND);
+    respond(400, ['error' => 'invalid_json']);
+}
 
 // Einzelnes Event oder Liste von Events akzeptieren.
 $events = isset($data['segmentId']) ? [$data] : (array_is_list($data) ? $data : []);
