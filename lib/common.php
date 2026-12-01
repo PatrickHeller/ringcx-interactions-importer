@@ -85,7 +85,7 @@ function fetch_window(array $cfg, array $rc, DateTimeImmutable $start, int $minu
     return $resp['json'];
 }
 
-function store_segments(PDO $pdo, array $segments): int {
+function store_segments(PDO $pdo, array $segments, string $table = 'interactions'): int {
     // Die API liefert Zeiten als ISO-String ("2026-11-30T09:24:14.000Z"), ältere Antworten als Millisekunden.
     $ms = function ($v): ?string {
         if ($v === null || $v === '') return null;
@@ -93,7 +93,7 @@ function store_segments(PDO $pdo, array $segments): int {
         return (new DateTimeImmutable((string)$v))->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s.v');
     };
     $stmt = $pdo->prepare(
-        'INSERT INTO interactions (segment_id, dialog_id, uii, interaction_start, interaction_end, dialog_duration_ms, call_type, channel_type,
+        'INSERT INTO ' . $table . ' (segment_id, dialog_id, uii, interaction_start, interaction_end, dialog_duration_ms, call_type, channel_type,
             channel_class, ani, dnis, agent_id, agent_full_name, product_type, product_id, term_party, term_reason, call_result,
             has_recording, has_transcript, raw)
          VALUES (:segment_id, :dialog_id, :uii, :start, :end, :dur, :call_type, :channel_type, :channel_class, :ani, :dnis, :agent_id,
